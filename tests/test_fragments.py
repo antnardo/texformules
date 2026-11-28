@@ -177,3 +177,21 @@ class TestFrenchSpacing:
     def test_already_spaced_text_unchanged(self):
         text = f"«{NBSP}a{NBSP}» : b ; c"
         assert french_spacing(french_spacing(text)) == french_spacing(text)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        r"$\begin{{pmatrix}}$",
+        r"$\begin{lua{}code}$",
+        r"$\begin{a{b}c}x\end{a{b}c}$",
+        r"$\end{a{}}$",
+        r"$\begin{pmatrix$",
+        r"$\begin$",
+    ],
+)
+def test_split_unreadable_environment_name_kept_as_source(text):
+    fragments = split(text)
+    assert [(fragment.text, fragment.latex, bool(fragment.problems)) for fragment in fragments] == [
+        (text, False, True)
+    ]

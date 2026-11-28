@@ -3,6 +3,16 @@
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+
+- `split` no longer raises `AttributeError` on a `\begin` whose environment name holds
+  braces (`$\begin{{pmatrix}}$`, `$\begin{lua{}code}$`). latexdetok reads such a name
+  as a command it could not take arguments for, and `split` asked for them anyway: one
+  faulty line took a whole batch down. The text now comes back as a fragment that is
+  not typeset, with its problems, as other forms left open do.
+
 ## [0.3.0] — 2026-11-15
 
 A formula is code: LuaLaTeX ran the Lua of any formula `render` was given, and TeX read
@@ -77,6 +87,7 @@ First release.
   `Formula.to_json()` gives sizes in em for web pages.
 - `default_cache()`, `default_preamble()`, `french_spacing()`, `BP_PER_PT`.
 
+[Unreleased]: https://github.com/antnardo/texformules/compare/v0.3.0...HEAD
 [0.3.0]: https://github.com/antnardo/texformules/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/antnardo/texformules/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/antnardo/texformules/compare/v0.1.0...v0.2.0

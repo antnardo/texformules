@@ -33,7 +33,7 @@ French with ``latexdetok.set_language("fr")`` or ``LATEXDETOK_LANG=fr``.
 import re
 from dataclasses import dataclass
 
-from latexdetok import Severity, TexComment, TexFile, TexGroup, check
+from latexdetok import Severity, TexCommand, TexComment, TexFile, TexGroup, check
 
 from texformules.formulas import _forbidden_reason, _walk
 
@@ -198,7 +198,7 @@ class _Source:
         for node in self.nodes:
             start, end = self.span(node)
             if node.is_command():
-                arguments = [argument for argument in node.arguments or () if argument is not None]
+                arguments = _arguments(node)
                 if arguments:
                     end = max(self.span(argument)[1] for argument in arguments)
             elif not isinstance(node, TexGroup):
@@ -303,7 +303,7 @@ class _Source:
         if isinstance(node, TexGroup):
             return node.is_bracket_group() and all(self._plain(child, inside) for child in node.content)
         if node.is_command():  # type: ignore[attr-defined]
-            return node.content in _TEXT_COMMANDS and not node.arguments  # type: ignore[attr-defined]
+            return node.content in _TEXT_COMMANDS and not _arguments(node)  # type: ignore[attr-defined]
         start, end = self.span(node)
         return not any(self.text[index] in "^_&#" for index in range(start, end) if index in inside)
 
@@ -344,6 +344,18 @@ class _Source:
                 continue
             pieces.append(self.text[index])
         return "".join(pieces)
+
+
+def _arguments(node: object) -> list[object]:
+    """The arguments latexdetok found to a command, none for a command it could not read.
+
+    latexdetok reads ``\\begin`` with an environment name it cannot take — braces inside,
+    ``\\begin{{pmatrix}}`` — as a bare command name, which ``is_command()`` but carries no
+    ``arguments``: ``split`` raised there, and one faulty line took a whole batch down.
+    """
+    if not isinstance(node, TexCommand):
+        return []
+    return [argument for argument in node.arguments or () if argument is not None]
 
 
 def _lines(text: str) -> list[str]:
